@@ -27,7 +27,39 @@
       <div style="text-align: center; margin-bottom: 60px;">
         <div class="hero-badge">Guide</div>
         <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 48px; font-weight: 800; margin-bottom: 16px;">Documentation</h1>
-        <p style="color: var(--text-muted);">Learn how to setup and use VoxSherpa TTS on your Android device.</p>
+        <p style="color: var(--text-muted);">Learn how to setup and use VoxSherpa TTS on your Android device or connect external apps.</p>
+        <div class="subnav-pills">
+          <a href="index.html" class="chip" style="border-color: var(--primary); color: #fff;">Quick Start</a>
+          <a href="local-http.html" class="chip">Local HTTP Server &amp; API</a>
+          <a href="local-http.html#sillytavern" class="chip">SillyTavern Setup</a>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-bottom: 40px; border-color: rgba(99, 102, 241, 0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px;">
+          <div>
+            <span class="chip" style="margin-bottom: 10px; color: #34d399; border-color: rgba(16,185,129,0.35);">New • Offline API</span>
+            <h2 style="font-size: 24px; font-weight: 800; color: #fff;">Local HTTP Server (SillyTavern &amp; Developers)</h2>
+          </div>
+          <a href="local-http.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 14px;">Open Full HTTP Docs →</a>
+        </div>
+        <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 15px;">
+          Connect <strong>SillyTavern</strong> (Termux or PC), scripts, or reading apps directly to all your downloaded VoxSherpa voices without changing Android System TTS settings.
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+          <div style="background: rgba(255,255,255,0.02); padding: 18px; border-radius: 12px; border: 1px solid var(--glass-border);">
+            <h4 style="color: #60a5fa; margin-bottom: 8px;">1. Enable in Settings</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">Open <strong>Settings → Local HTTP Server</strong> and turn the switch ON (default port <code>9595</code>).</p>
+          </div>
+          <div style="background: rgba(255,255,255,0.02); padding: 18px; border-radius: 12px; border: 1px solid var(--glass-border);">
+            <h4 style="color: #34d399; margin-bottom: 8px;">2. Termux or Wi-Fi / LAN</h4>
+            <p style="font-size: 13px; color: var(--text-muted);">Use <code>http://127.0.0.1:9595</code> on the same phone, or enable <strong>Allow Wi-Fi / LAN</strong> for PCs on your network.</p>
+          </div>
+          <div style="background: rgba(255,255,255,0.02); padding: 18px; border-radius: 12px; border: 1px solid var(--glass-border);">
+            <h4 style="color: #c084fc; margin-bottom: 8px;">3. Simple REST API</h4>
+            <p style="font-size: 13px; color: var(--text-muted);"><code>GET /api/voices</code> lists every speaker; <code>POST /api/tts</code> returns lossless <code>audio/wav</code>.</p>
+          </div>
+        </div>
       </div>
 
       <div class="glass-card" style="margin-bottom: 40px;">

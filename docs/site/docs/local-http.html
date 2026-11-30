@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local HTTP Server &amp; API — VoxSherpa TTS</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div class="bg-gradient"></div>
+
+  <nav id="navbar" class="scrolled">
+    <div class="container">
+      <a href="../../../index.html" class="logo">Vox<span>Sherpa</span></a>
+      <div class="nav-links">
+        <a href="../../../index.html">Home</a>
+        <a href="../models/index.html">Models</a>
+        <a href="index.html" class="active">Documentation</a>
+        <a href="../changelog/index.html">Changelog</a>
+        <a href="../credits/index.html">Credits</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 130px;">
+    <div style="max-width: 960px; margin: 0 auto;">
+
+      <!-- Header -->
+      <div style="text-align: center; margin-bottom: 48px;">
+        <div class="hero-badge">Local HTTP API v1</div>
+        <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(32px, 5vw, 48px); font-weight: 800; margin-bottom: 14px;">
+          Local HTTP Server Guide
+        </h1>
+        <p style="color: var(--text-muted); max-width: 680px; margin: 0 auto;">
+          Use VoxSherpa's offline neural voices (<strong>Kokoro</strong>, <strong>Supertonic V3</strong>, <strong>Piper / VITS</strong>, and <strong>Pocket TTS</strong>) directly from Termux, SillyTavern, browsers, or your own apps and scripts.
+        </p>
+        <div class="subnav-pills">
+          <a href="#user-guide" class="chip">User Setup</a>
+          <a href="#sillytavern" class="chip">SillyTavern Guide</a>
+          <a href="#api-reference" class="chip">Developer API</a>
+          <a href="#examples" class="chip">Code Examples</a>
+          <a href="index.html" class="chip">← Back to Docs</a>
+        </div>
+      </div>
+
+      <!-- PART 1: USER GUIDE -->
+      <div id="user-guide" class="glass-card" style="margin-bottom: 36px;">
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #60a5fa;">1. Quick Setup for Users</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">
+          No technical setup or external software required. Everything runs inside VoxSherpa on your Android device.
+        </p>
+
+        <div style="display: grid; gap: 20px;">
+          <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px;">1</div>
+            <div>
+              <h4 style="margin-bottom: 6px;">Open Local HTTP Server Settings</h4>
+              <p style="font-size: 14px; color: var(--text-muted);">In VoxSherpa, open the <strong>Settings</strong> tab and tap <strong>Local HTTP Server</strong>. Turn the top switch <strong>ON</strong> (allow notifications on Android 13+ so the background service stays active).</p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px;">2</div>
+            <div>
+              <h4 style="margin-bottom: 6px;">Pick Your Connection Mode</h4>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">
+                <strong>• This Device Only (Default):</strong> Keep <em>Allow Wi-Fi / LAN</em> <strong>OFF</strong> and copy the Device URL <code>http://127.0.0.1:9595</code>. Best for <strong>Termux</strong> and apps on the same phone (works 100% offline).
+              </p>
+              <p style="font-size: 14px; color: var(--text-muted);">
+                <strong>• Wi-Fi / LAN Mode:</strong> Turn <em>Allow Wi-Fi / LAN</em> <strong>ON</strong> to connect from a PC or another device on the same Wi-Fi network using the displayed <strong>Wi-Fi / LAN URL</strong> (e.g., <code>http://192.168.1.15:9595</code>).
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px;">3</div>
+            <div>
+              <h4 style="margin-bottom: 6px;">Test Directly in Your Browser</h4>
+              <p style="font-size: 14px; color: var(--text-muted);">While the server is active, open <code>http://127.0.0.1:9595/</code> in your phone browser (or your LAN URL from a PC) to open the built-in <strong>Web Playground</strong> and test voices right away.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding: 16px 20px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
+          <strong style="color: #34d399; font-size: 14px;">Automatic Memory &amp; Battery Handling</strong>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
+            You never need to manually load or unload voice models. VoxSherpa automatically loads the requested voice on demand and frees memory after 3 minutes of inactivity or when Android needs RAM. WakeLock is held only during active speech generation.
+          </p>
+        </div>
+      </div>
+
+      <!-- PART 2: SILLYTAVERN -->
+      <div id="sillytavern" class="glass-card" style="margin-bottom: 36px;">
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #c084fc;">2. Using with SillyTavern (Termux &amp; PC)</h2>
+        <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 15px;">
+          Unlike Android's System TTS (which only allows one global voice at a time), VoxSherpa's HTTP API lets SillyTavern list every speaker via <code>/api/voices</code> and request a different voice per character via <code>/api/tts</code>.
+        </p>
+
+        <div class="table-container" style="margin-bottom: 20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Setup</th>
+                <th>VoxSherpa Toggle</th>
+                <th>Endpoint URL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SillyTavern on Termux</strong> (same phone)</td>
+                <td>Allow Wi-Fi / LAN: <strong>OFF</strong></td>
+                <td><code>http://127.0.0.1:9595</code></td>
+              </tr>
+              <tr>
+                <td><strong>SillyTavern on PC / Laptop</strong> (same Wi-Fi)</td>
+                <td>Allow Wi-Fi / LAN: <strong>ON</strong> + API Token recommended</td>
+                <td><code>http://&lt;phone-ip&gt;:9595</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-muted);">
+          <strong>Tip for Xiaomi / Oppo / Vivo / Samsung devices:</strong> Set VoxSherpa's Android Battery usage to <strong>Unrestricted</strong> so Android doesn't throttle background requests while you chat in Chrome or Termux.
+        </p>
+      </div>
+
+      <!-- PART 3: DEVELOPER API REFERENCE -->
+      <div id="api-reference" class="glass-card" style="margin-bottom: 36px;">
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #34d399;">3. Developer REST API Reference</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">
+          All API routes live under <code>/api/*</code>. CORS (<code>Access-Control-Allow-Origin: *</code>) and Private Network Access (<code>Access-Control-Allow-Private-Network: true</code>) headers are returned on every response. <code>OPTIONS</code> preflight requests always return <code>200 OK</code> without requiring an API token.
+        </p>
+
+        <h3 style="font-size: 17px; margin: 22px 0 12px;">Endpoints</h3>
+        <div class="table-container" style="margin-bottom: 28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method-badge method-get">GET</span> <code>/</code></td>
+                <td>Built-in HTML Web Playground for browser testing.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span> <code>/api/health</code></td>
+                <td>Returns <code>status</code>, <code>active_engine</code>, <code>loaded_model</code>, <code>busy</code>, and <code>uptime_ms</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span> <code>/api/voices</code></td>
+                <td>Returns <code>default_voice</code>, <code>supertonic_languages</code>, and all installed <code>voices[]</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span> <span class="method-badge method-get">GET</span> <code>/api/tts</code></td>
+                <td>Synthesizes speech and streams <code>audio/wav</code> (or <code>audio/pcm</code>).</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span> <code>/api/stop</code></td>
+                <td>Cancels the currently running HTTP synthesis job.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span> <code>/api/unload</code></td>
+                <td>Unloads the active ONNX model from RAM without stopping the HTTP server.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 17px; margin: 22px 0 12px;">Voice ID Format (<code>GET /api/voices</code>)</h3>
+        <div class="table-container" style="margin-bottom: 28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Engine</th>
+                <th>Voice ID Format</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Kokoro</strong> (53 speakers)</td>
+                <td><code>kokoro:&lt;voice_key&gt;</code></td>
+                <td><code>kokoro:af_heart</code>, <code>kokoro:hf_alpha</code></td>
+              </tr>
+              <tr>
+                <td><strong>Supertonic V3</strong> (10 voices × 31 languages)</td>
+                <td><code>supertonic:&lt;voice_key&gt;</code></td>
+                <td><code>supertonic:M1</code>, <code>supertonic:F1</code></td>
+              </tr>
+              <tr>
+                <td><strong>Piper / VITS</strong> (single &amp; multi-speaker)</td>
+                <td><code>piper:&lt;model_name&gt;#&lt;speaker_id&gt;</code></td>
+                <td><code>piper:en_US-lessac-medium#0</code></td>
+              </tr>
+              <tr>
+                <td><strong>Pocket TTS</strong> (voice clones)</td>
+                <td><code>pocket:&lt;voice_name&gt;</code></td>
+                <td><code>pocket:Narrator</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 17px; margin: 22px 0 12px;">Parameters for <code>POST /api/tts</code></h3>
+        <div class="table-container" style="margin-bottom: 28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Default</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>text</code></td>
+                <td>string</td>
+                <td><strong>Required</strong></td>
+                <td>Text to synthesize. Empty text returns <code>400 INVALID_REQUEST</code>.</td>
+              </tr>
+              <tr>
+                <td><code>voice_id</code></td>
+                <td>string</td>
+                <td>App default</td>
+                <td>Voice ID from <code>/api/voices</code> (short keys like <code>af_heart</code> or <code>M1</code> also work).</td>
+              </tr>
+              <tr>
+                <td><code>speaker_id</code></td>
+                <td>int</td>
+                <td><code>0</code></td>
+                <td>Optional numeric speaker override for multi-speaker Piper models.</td>
+              </tr>
+              <tr>
+                <td><code>speed</code></td>
+                <td>float</td>
+                <td><code>1.0</code></td>
+                <td>Speech rate multiplier (<code>0.5</code> – <code>2.0</code>).</td>
+              </tr>
+              <tr>
+                <td><code>pitch</code></td>
+                <td>float</td>
+                <td><code>1.0</code></td>
+                <td>Pitch shift multiplier (<code>0.5</code> – <code>1.5</code>).</td>
+              </tr>
+              <tr>
+                <td><code>language</code></td>
+                <td>string</td>
+                <td>Active lang</td>
+                <td>ISO language override (e.g., <code>en</code>, <code>hi</code>, <code>ja</code>) for Supertonic V3.</td>
+              </tr>
+              <tr>
+                <td><code>style</code></td>
+                <td>string</td>
+                <td><code>"normal"</code></td>
+                <td><code>"audiobook"</code>, <code>"normal"</code>, or <code>"expressive"</code> (Piper / VITS).</td>
+              </tr>
+              <tr>
+                <td><code>steps</code></td>
+                <td>int</td>
+                <td><code>8</code></td>
+                <td>Supertonic V3 diffusion steps (<code>1</code> – <code>16</code>).</td>
+              </tr>
+              <tr>
+                <td><code>format</code></td>
+                <td>string</td>
+                <td><code>"wav"</code></td>
+                <td><code>"wav"</code> (16-bit mono RIFF/WAV) or <code>"pcm"</code> (raw 16-bit LE PCM).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 17px; margin: 22px 0 12px;">Authentication &amp; Error Codes</h3>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+          If <strong>Require API Token</strong> is enabled, send <code>Authorization: Bearer &lt;token&gt;</code> or <code>X-API-Key: &lt;token&gt;</code>. All error responses return JSON with a machine-readable <code>code</code>:
+        </p>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th><code>code</code></th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>400</code></td><td><code>INVALID_REQUEST</code></td><td>Missing/empty <code>text</code>, bad JSON, or invalid <code>format</code></td></tr>
+              <tr><td><code>401</code></td><td><code>UNAUTHORIZED</code></td><td>Missing or invalid API token</td></tr>
+              <tr><td><code>404</code></td><td><code>VOICE_NOT_FOUND</code></td><td>Unknown <code>voice_id</code>, missing model files, or invalid <code>speaker_id</code></td></tr>
+              <tr><td><code>409</code></td><td><code>CANCELLED</code></td><td>Aborted by <code>POST /api/stop</code></td></tr>
+              <tr><td><code>503</code></td><td><code>ENGINE_BUSY</code></td><td>Engine busy with another synthesis job</td></tr>
+              <tr><td><code>500</code></td><td><code>SYNTHESIS_FAILED</code></td><td>Model initialization or inference failure</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PART 4: CODE EXAMPLES -->
+      <div id="examples" class="glass-card" style="margin-bottom: 40px;">
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 16px;">4. Code Examples</h2>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab(event, 'tab-curl')">cURL</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-python')">Python</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-js')">JavaScript</button>
+          <button class="tab-btn" onclick="switchTab(event, 'tab-st')">SillyTavern Provider</button>
+        </div>
+
+        <div id="tab-curl" class="tab-panel active">
+          <div class="code-block">
+            <div class="code-header">
+              <span>bash / Termux</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre># 1. Check readiness
+curl http://127.0.0.1:9595/api/health
+
+# 2. List installed voices
+curl http://127.0.0.1:9595/api/voices
+
+# 3. Synthesize speech to WAV
+curl -X POST http://127.0.0.1:9595/api/tts \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Hello from VoxSherpa!","voice_id":"kokoro:af_heart","speed":1.0}' \
+  --output speech.wav</pre>
+          </div>
+        </div>
+
+        <div id="tab-python" class="tab-panel">
+          <div class="code-block">
+            <div class="code-header">
+              <span>python3 (requests)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>import requests
+
+BASE_URL = "http://127.0.0.1:9595"
+
+voices = requests.get(f"{BASE_URL}/api/voices").json()["voices"]
+print(f"Available voices: {len(voices)}")
+
+res = requests.post(
+    f"{BASE_URL}/api/tts",
+    json={
+        "text": "Welcome! This audio was generated offline on Android.",
+        "voice_id": "kokoro:af_heart",
+        "speed": 1.0,
+        "pitch": 1.0,
+    },
+    timeout=60,
+)
+res.raise_for_status()
+
+with open("output.wav", "wb") as f:
+    f.write(res.content)</pre>
+          </div>
+        </div>
+
+        <div id="tab-js" class="tab-panel">
+          <div class="code-block">
+            <div class="code-header">
+              <span>Browser / Node.js (fetch)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>const BASE_URL = "http://127.0.0.1:9595";
+
+async function speak(text, voiceId = "kokoro:af_heart") {
+  const res = await fetch(`${BASE_URL}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, voice_id: voiceId, speed: 1.0 }),
+  });
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(`[${err.code}] ${err.error}`);
+  }
+
+  const blob = await res.blob();
+  const audio = new Audio(URL.createObjectURL(blob));
+  await audio.play();
+}</pre>
+          </div>
+        </div>
+
+        <div id="tab-st" class="tab-panel">
+          <div class="code-block">
+            <div class="code-header">
+              <span>SillyTavern TtsProvider Reference (voxsherpa.js)</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre>export class VoxSherpaTtsProvider {
+  settings = {
+    provider_endpoint: 'http://127.0.0.1:9595',
+    api_key: '',
+    speed: 1.0,
+    pitch: 1.0,
+  };
+
+  getHeaders(isJson = true) {
+    const headers = {};
+    if (isJson) headers['Content-Type'] = 'application/json';
+    if (this.settings.api_key) {
+      headers['Authorization'] = `Bearer ${this.settings.api_key}`;
+    }
+    return headers;
+  }
+
+  async checkReady() {
+    const base = this.settings.provider_endpoint.replace(/\/$/, '');
+    const res = await fetch(`${base}/api/health`, { headers: this.getHeaders(false) });
+    if (!res.ok) throw new Error(`VoxSherpa HTTP ${res.status}`);
+    const data = await res.json();
+    return data.status === 'ok';
+  }
+
+  async fetchTtsVoiceObjects() {
+    const base = this.settings.provider_endpoint.replace(/\/$/, '');
+    const res = await fetch(`${base}/api/voices`, { headers: this.getHeaders(false) });
+    if (!res.ok) throw new Error(`Failed to fetch voices: ${res.status}`);
+    const data = await res.json();
+    return (data.voices || []).map(v => ({
+      name: v.name,
+      voice_id: v.voice_id,
+      lang: v.language_code || v.language || 'en',
+    }));
+  }
+
+  async generateTts(text, voiceId) {
+    const base = this.settings.provider_endpoint.replace(/\/$/, '');
+    const res = await fetch(`${base}/api/tts`, {
+      method: 'POST',
+      headers: this.getHeaders(true),
+      body: JSON.stringify({
+        text,
+        voice_id: voiceId,
+        speed: Number(this.settings.speed ?? 1.0),
+        pitch: Number(this.settings.pitch ?? 1.0),
+        format: 'wav',
+      }),
+    });
+    if (!res.ok) {
+      let msg = `VoxSherpa HTTP ${res.status}`;
+      try {
+        const err = await res.json();
+        msg = `[${err.code || res.status}] ${err.error || msg}`;
+      } catch (_) {}
+      throw new Error(msg);
+    }
+    return res;
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <a href="../../../index.html" class="logo">Vox<span>Sherpa</span></a>
+        <div class="footer-links">
+          <a href="../../../index.html">Home</a>
+          <a href="../models/index.html">Models</a>
+          <a href="index.html">Docs</a>
+          <a href="../changelog/index.html">Changelog</a>
+          <a href="../credits/index.html">Credits</a>
+        </div>
+      </div>
+      <p class="copyright">&copy; 2026 CodeBySonu95</p>
+    </div>
+  </footer>
+
+  <script>
+    function switchTab(ev, panelId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      ev.currentTarget.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    function copyCode(btn) {
+      const code = btn.closest('.code-block').querySelector('pre').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = prev; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>

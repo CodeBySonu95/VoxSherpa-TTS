@@ -6,6 +6,8 @@ Welcome to the VoxSherpa TTS documentation folder.
 
 | File | Description |
 |------|-------------|
+| [local-http-api.md](./local-http-api.md) | User & Developer guide for the built-in Local HTTP Server (`/api/*`) |
+| [sillytavern-integration.md](./sillytavern-integration.md) | SillyTavern (Termux & LAN) setup guide and `TtsProvider` reference |
 | [VERSIONS.md](./VERSIONS.md) | GitHub vs Play Store edition differences & version policy |
 | [CHANGELOG.md](./CHANGELOG.md) | Full version history and release notes |
 
