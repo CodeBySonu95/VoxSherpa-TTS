@@ -1,5 +1,8 @@
 # SillyTavern Integration Guide (Termux & LAN)
 
+> **⚠️ Beta / Pre-Release Notice:**  
+> This documentation is written for the **beta version of VoxSherpa TTS**. The Local HTTP Server feature is **not fully released to the public yet** and will become available over time as upcoming updates roll out.
+
 > **API Reference:** [local-http-api.md](./local-http-api.md)  
 > **Website Docs:** [https://codebysonu95.github.io/VoxSherpa-TTS/docs/site/docs/local-http.html](https://codebysonu95.github.io/VoxSherpa-TTS/docs/site/docs/local-http.html)  
 > **Related Issues:** [SillyTavern/SillyTavern#6227](https://github.com/SillyTavern/SillyTavern/issues/6227) • [CodeBySonu95/VoxSherpa-TTS#55](https://github.com/CodeBySonu95/VoxSherpa-TTS/issues/55)
@@ -12,9 +15,10 @@ When using SillyTavern's built-in `SYSTEM` TTS provider on Android (Termux):
 - Only **one** global voice can be active at a time.
 - Assigning different voices to different roleplay characters requires switching back to VoxSherpa + Android System Settings every time.
 
-With **VoxSherpa Local HTTP Server**, SillyTavern (and any custom TTS extension/provider) can:
-- Fetch every installed **Kokoro**, **Supertonic V3**, **Piper / VITS**, and **Pocket TTS** voice from `GET /api/voices`.
-- Generate speech for **any character's assigned voice** via `POST /api/tts` completely in the background.
+With **VoxSherpa Local HTTP Server (API v2)**, SillyTavern (and any custom TTS extension/provider) can:
+- Fetch every installed **Kokoro**, **Supertonic V3**, **Piper / VITS**, and **Pocket TTS** voice from `GET /api/voices` (and inspect multi-speaker Piper speaker IDs on demand via `GET /api/voices/{voice_id}`).
+- Clean markdown narration (`*smiles*`, `**bold**`) automatically with `"clean_markdown": true`.
+- Stream sentence-by-sentence audio for fast first-byte playback with `"stream": true`.
 - Run **100% offline** on the same phone via `http://127.0.0.1:9595` (no Wi-Fi required for Termux).
 
 ---
@@ -33,9 +37,9 @@ With **VoxSherpa Local HTTP Server**, SillyTavern (and any custom TTS extension/
 ### Option B: SillyTavern Running on PC / Laptop (Same Wi-Fi)
 1. Connect your Android phone and PC to the same Wi-Fi network.
 2. Open **VoxSherpa → Settings → Local HTTP Server**.
-3. Turn **ON** **Allow Wi-Fi / LAN** and turn **ON** **Local HTTP Server**.
-4. *(Recommended)* Turn **ON** **Require API Token** and set a secret token.
-5. Copy the **Wi-Fi / LAN URL** shown in VoxSherpa (e.g., `http://192.168.1.15:9595`) and paste it into your SillyTavern TTS settings.
+3. Turn **ON** **Allow Wi-Fi / LAN** — **Require API Token** automatically turns **ON** and generates a secret token if empty (tap Copy to grab it, or customize it).
+4. Turn **ON** **Local HTTP Server**.
+5. Copy the **Wi-Fi / LAN URL** (e.g., `http://192.168.1.15:9595`) and your API token into your SillyTavern TTS settings.
 
 > **Tip:** If Android restricts background network activity on your phone brand (Xiaomi, Oppo, Vivo, Samsung), set VoxSherpa's battery mode to **Unrestricted** so background synthesis never stalls while chatting.
 
@@ -49,16 +53,16 @@ SillyTavern TTS providers (`public/scripts/extensions/tts/`) implement `checkRea
 | :--- | :--- | :--- |
 | `checkReady()` | `GET {endpoint}/api/health` | Check `data.status === 'ok'` |
 | `fetchTtsVoiceObjects()` | `GET {endpoint}/api/voices` | Map `voices[]` to `{ name, voice_id, lang }` |
-| `generateTts(text, voiceId)` | `POST {endpoint}/api/tts` | Send `{ text, voice_id, speed, pitch, format: 'wav' }` and return `Response` |
-| Stop / Skip *(optional)* | `POST {endpoint}/api/stop` | Cancel active synthesis |
+| `generateTts(text, voiceId)` | `POST {endpoint}/api/tts` | Send `{ text, voice_id, clean_markdown: true, format: 'wav' }` (max 20,000 chars) |
+| Stop / Skip *(optional)* | `POST {endpoint}/api/stop` | Cancel active synthesis (supports optional `request_id`) |
 
 ```javascript
 export class VoxSherpaTtsProvider {
     settings = {
         provider_endpoint: 'http://127.0.0.1:9595',
         api_key: '',
-        speed: 1.0,
-        pitch: 1.0,
+        clean_markdown: true,
+        stream: false,
     };
 
     getHeaders(isJson = true) {
@@ -98,8 +102,8 @@ export class VoxSherpaTtsProvider {
             body: JSON.stringify({
                 text,
                 voice_id: voiceId,
-                speed: Number(this.settings.speed ?? 1.0),
-                pitch: Number(this.settings.pitch ?? 1.0),
+                clean_markdown: Boolean(this.settings.clean_markdown),
+                stream: Boolean(this.settings.stream),
                 format: 'wav',
             }),
         });

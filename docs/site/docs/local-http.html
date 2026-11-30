@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Local HTTP Server &amp; API — VoxSherpa TTS</title>
+  <title>Local HTTP Server &amp; API v2 — VoxSherpa TTS</title>
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
@@ -26,8 +26,8 @@
     <div style="max-width: 960px; margin: 0 auto;">
 
       <!-- Header -->
-      <div style="text-align: center; margin-bottom: 48px;">
-        <div class="hero-badge">Local HTTP API v1</div>
+      <div style="text-align: center; margin-bottom: 32px;">
+        <div class="hero-badge">Local HTTP API v2 • Beta</div>
         <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(32px, 5vw, 48px); font-weight: 800; margin-bottom: 14px;">
           Local HTTP Server Guide
         </h1>
@@ -37,10 +37,18 @@
         <div class="subnav-pills">
           <a href="#user-guide" class="chip">User Setup</a>
           <a href="#sillytavern" class="chip">SillyTavern Guide</a>
-          <a href="#api-reference" class="chip">Developer API</a>
+          <a href="#api-reference" class="chip">Developer API v2</a>
           <a href="#examples" class="chip">Code Examples</a>
           <a href="index.html" class="chip">← Back to Docs</a>
         </div>
+      </div>
+
+      <!-- BETA NOTICE -->
+      <div style="margin-bottom: 32px; padding: 18px 22px; border-radius: 14px; background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.35);">
+        <strong style="color: #fbbf24; font-size: 15px;">⚠️ Beta Feature Notice (Pre-Release)</strong>
+        <p style="font-size: 14px; color: #fde68a; margin-top: 6px; line-height: 1.6;">
+          This documentation is written for the <strong>beta version of VoxSherpa TTS</strong>. The Local HTTP Server feature is <strong>not fully released to the public yet</strong> and will become available over time as upcoming updates roll out.
+        </p>
       </div>
 
       <!-- PART 1: USER GUIDE -->
@@ -55,7 +63,7 @@
             <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px;">1</div>
             <div>
               <h4 style="margin-bottom: 6px;">Open Local HTTP Server Settings</h4>
-              <p style="font-size: 14px; color: var(--text-muted);">In VoxSherpa, open the <strong>Settings</strong> tab and tap <strong>Local HTTP Server</strong>. Turn the top switch <strong>ON</strong> (allow notifications on Android 13+ so the background service stays active).</p>
+              <p style="font-size: 14px; color: var(--text-muted);">In VoxSherpa, open the <strong>Settings</strong> tab and tap <strong>Local HTTP Server</strong>. Turn the top switch <strong>ON</strong> (allow notifications on Android 13+ so the foreground service stays active).</p>
             </div>
           </div>
 
@@ -67,7 +75,7 @@
                 <strong>• This Device Only (Default):</strong> Keep <em>Allow Wi-Fi / LAN</em> <strong>OFF</strong> and copy the Device URL <code>http://127.0.0.1:9595</code>. Best for <strong>Termux</strong> and apps on the same phone (works 100% offline).
               </p>
               <p style="font-size: 14px; color: var(--text-muted);">
-                <strong>• Wi-Fi / LAN Mode:</strong> Turn <em>Allow Wi-Fi / LAN</em> <strong>ON</strong> to connect from a PC or another device on the same Wi-Fi network using the displayed <strong>Wi-Fi / LAN URL</strong> (e.g., <code>http://192.168.1.15:9595</code>).
+                <strong>• Wi-Fi / LAN Mode:</strong> Turn <em>Allow Wi-Fi / LAN</em> <strong>ON</strong> to connect from a PC or another device on the same Wi-Fi network using the displayed <strong>Wi-Fi / LAN URL</strong> (e.g., <code>http://192.168.1.15:9595</code>). For security, turning LAN ON automatically enables <strong>Require API Token</strong> and creates a secret token you can copy or customize.
               </p>
             </div>
           </div>
@@ -76,15 +84,15 @@
             <div style="width: 30px; height: 30px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 14px;">3</div>
             <div>
               <h4 style="margin-bottom: 6px;">Test Directly in Your Browser</h4>
-              <p style="font-size: 14px; color: var(--text-muted);">While the server is active, open <code>http://127.0.0.1:9595/</code> in your phone browser (or your LAN URL from a PC) to open the built-in <strong>Web Playground</strong> and test voices right away.</p>
+              <p style="font-size: 14px; color: var(--text-muted);">While the server is active, open <code>http://127.0.0.1:9595/</code> in your phone browser (or your LAN URL from a PC) to launch the built-in <strong>Web Playground</strong> with voice selection, streaming, and expandable advanced options.</p>
             </div>
           </div>
         </div>
 
         <div style="margin-top: 24px; padding: 16px 20px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
-          <strong style="color: #34d399; font-size: 14px;">Automatic Memory &amp; Battery Handling</strong>
+          <strong style="color: #34d399; font-size: 14px;">Smart Defaults &amp; Automatic Memory Management</strong>
           <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">
-            You never need to manually load or unload voice models. VoxSherpa automatically loads the requested voice on demand and frees memory after 3 minutes of inactivity or when Android needs RAM. WakeLock is held only during active speech generation.
+            Client apps only need to send <code>{"text": "..."}</code> — voice, speed, pitch, emotion tags, smart punctuation, and style automatically inherit your VoxSherpa app settings unless overridden. Idle models auto-unload after 3 minutes or when Android requests RAM.
           </p>
         </div>
       </div>
@@ -93,7 +101,7 @@
       <div id="sillytavern" class="glass-card" style="margin-bottom: 36px;">
         <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #c084fc;">2. Using with SillyTavern (Termux &amp; PC)</h2>
         <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 15px;">
-          Unlike Android's System TTS (which only allows one global voice at a time), VoxSherpa's HTTP API lets SillyTavern list every speaker via <code>/api/voices</code> and request a different voice per character via <code>/api/tts</code>.
+          Unlike Android's System TTS (which only allows one global voice at a time), VoxSherpa's HTTP API lets SillyTavern list every speaker via <code>/api/voices</code>, strip roleplay markdown via <code>clean_markdown: true</code>, and request a different voice per character via <code>/api/tts</code>.
         </p>
 
         <div class="table-container" style="margin-bottom: 20px;">
@@ -113,7 +121,7 @@
               </tr>
               <tr>
                 <td><strong>SillyTavern on PC / Laptop</strong> (same Wi-Fi)</td>
-                <td>Allow Wi-Fi / LAN: <strong>ON</strong> + API Token recommended</td>
+                <td>Allow Wi-Fi / LAN: <strong>ON</strong> (auto-enables API Token)</td>
                 <td><code>http://&lt;phone-ip&gt;:9595</code></td>
               </tr>
             </tbody>
@@ -127,7 +135,7 @@
 
       <!-- PART 3: DEVELOPER API REFERENCE -->
       <div id="api-reference" class="glass-card" style="margin-bottom: 36px;">
-        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #34d399;">3. Developer REST API Reference</h2>
+        <h2 style="font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #34d399;">3. Developer REST API v2 Reference</h2>
         <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">
           All API routes live under <code>/api/*</code>. CORS (<code>Access-Control-Allow-Origin: *</code>) and Private Network Access (<code>Access-Control-Allow-Private-Network: true</code>) headers are returned on every response. <code>OPTIONS</code> preflight requests always return <code>200 OK</code> without requiring an API token.
         </p>
@@ -148,19 +156,27 @@
               </tr>
               <tr>
                 <td><span class="method-badge method-get">GET</span> <code>/api/health</code></td>
-                <td>Returns <code>status</code>, <code>active_engine</code>, <code>loaded_model</code>, <code>busy</code>, and <code>uptime_ms</code>.</td>
+                <td>Returns <code>api_version: 2</code>, <code>active_engine</code>, <code>loaded_model</code>, <code>active_request_id</code>, <code>queue_depth</code>, and <code>features[]</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span> <code>/api/schema</code></td>
+                <td>Self-describing JSON schema listing every parameter, allowed range, and error code.</td>
               </tr>
               <tr>
                 <td><span class="method-badge method-get">GET</span> <code>/api/voices</code></td>
-                <td>Returns <code>default_voice</code>, <code>supertonic_languages</code>, and all installed <code>voices[]</code>.</td>
+                <td>Lists installed voices with <code>is_multi_speaker</code>, nullable <code>speaker_count</code>, and per-voice <code>capabilities</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span> <code>/api/voices/{voice_id}</code></td>
+                <td>Inspects exact <code>speaker_count</code>, <code>sample_rate</code>, and expanded <code>speakers[]</code> on demand.</td>
               </tr>
               <tr>
                 <td><span class="method-badge method-post">POST</span> <span class="method-badge method-get">GET</span> <code>/api/tts</code></td>
-                <td>Synthesizes speech and streams <code>audio/wav</code> (or <code>audio/pcm</code>).</td>
+                <td>Synthesizes speech (`audio/wav` or `audio/pcm`), with optional chunked streaming and full prosody overrides.</td>
               </tr>
               <tr>
                 <td><span class="method-badge method-post">POST</span> <code>/api/stop</code></td>
-                <td>Cancels the currently running HTTP synthesis job.</td>
+                <td>Cancels active or queued synthesis (pass optional <code>{"request_id": "..."}</code> for targeted cancel).</td>
               </tr>
               <tr>
                 <td><span class="method-badge method-post">POST</span> <code>/api/unload</code></td>
@@ -194,10 +210,10 @@
               <tr>
                 <td><strong>Piper / VITS</strong> (single &amp; multi-speaker)</td>
                 <td><code>piper:&lt;model_name&gt;#&lt;speaker_id&gt;</code></td>
-                <td><code>piper:en_US-lessac-medium#0</code></td>
+                <td><code>piper:Cori-medium#0</code>, <code>piper:Libritts-high#12</code></td>
               </tr>
               <tr>
-                <td><strong>Pocket TTS</strong> (voice clones)</td>
+                <td><strong>Pocket TTS</strong></td>
                 <td><code>pocket:&lt;voice_name&gt;</code></td>
                 <td><code>pocket:Narrator</code></td>
               </tr>
@@ -221,49 +237,61 @@
                 <td><code>text</code></td>
                 <td>string</td>
                 <td><strong>Required</strong></td>
-                <td>Text to synthesize. Empty text returns <code>400 INVALID_REQUEST</code>.</td>
+                <td>Text or script to synthesize (max <code>20,000</code> chars). Empty or oversized text returns <code>400 INVALID_REQUEST</code>.</td>
               </tr>
               <tr>
                 <td><code>voice_id</code></td>
                 <td>string</td>
-                <td>App default</td>
+                <td>App active voice</td>
                 <td>Voice ID from <code>/api/voices</code> (short keys like <code>af_heart</code> or <code>M1</code> also work).</td>
               </tr>
               <tr>
                 <td><code>speaker_id</code></td>
                 <td>int</td>
                 <td><code>0</code></td>
-                <td>Optional numeric speaker override for multi-speaker Piper models.</td>
+                <td>Numeric speaker override for multi-speaker models.</td>
               </tr>
               <tr>
-                <td><code>speed</code></td>
+                <td><code>speed</code> / <code>pitch</code> / <code>silence_scale</code></td>
                 <td>float</td>
-                <td><code>1.0</code></td>
-                <td>Speech rate multiplier (<code>0.5</code> – <code>2.0</code>).</td>
+                <td>App defaults</td>
+                <td>Speed (<code>0.5–2.0</code>), pitch (<code>0.5–1.5</code>), pause scale (<code>0.0–1.0</code>).</td>
               </tr>
               <tr>
-                <td><code>pitch</code></td>
-                <td>float</td>
-                <td><code>1.0</code></td>
-                <td>Pitch shift multiplier (<code>0.5</code> – <code>1.5</code>).</td>
+                <td><code>emotion_tags</code></td>
+                <td>boolean</td>
+                <td>App setting</td>
+                <td>Enables <code>[whispers]</code>, <code>[angry]</code>, <code>[sad]</code>, <code>[sarcastic]</code>, <code>[giggles]</code>, <code>[normal]</code>.</td>
               </tr>
               <tr>
-                <td><code>language</code></td>
-                <td>string</td>
-                <td>Active lang</td>
-                <td>ISO language override (e.g., <code>en</code>, <code>hi</code>, <code>ja</code>) for Supertonic V3.</td>
+                <td><code>smart_punctuation</code></td>
+                <td>boolean</td>
+                <td>App setting</td>
+                <td>Natural pauses after punctuation marks.</td>
               </tr>
               <tr>
-                <td><code>style</code></td>
-                <td>string</td>
-                <td><code>"normal"</code></td>
-                <td><code>"audiobook"</code>, <code>"normal"</code>, or <code>"expressive"</code> (Piper / VITS).</td>
+                <td><code>multi_speaker_tags</code></td>
+                <td>boolean</td>
+                <td>App setting</td>
+                <td>Allows <code>[speakerN]</code> mid-text speaker switches.</td>
               </tr>
               <tr>
-                <td><code>steps</code></td>
-                <td>int</td>
-                <td><code>8</code></td>
-                <td>Supertonic V3 diffusion steps (<code>1</code> – <code>16</code>).</td>
+                <td><code>clean_markdown</code></td>
+                <td>boolean</td>
+                <td><code>false</code></td>
+                <td>Strips <code>*actions*</code>, <code>**bold**</code>, inline code, and markdown links.</td>
+              </tr>
+              <tr>
+                <td><code>style</code> / <code>noise_scale</code> / <code>noise_scale_w</code></td>
+                <td>string / float</td>
+                <td>App style</td>
+                <td><code>"audiobook"</code>, <code>"normal"</code>, <code>"expressive"</code> or direct Piper/VITS noise overrides (<code>0.0–1.5</code>).</td>
+              </tr>
+              <tr>
+                <td><code>language</code> / <code>steps</code></td>
+                <td>string / int</td>
+                <td>App defaults</td>
+                <td>Supertonic V3 ISO language code (31 languages) and diffusion steps (<code>1–16</code>).</td>
               </tr>
               <tr>
                 <td><code>format</code></td>
@@ -271,13 +299,31 @@
                 <td><code>"wav"</code></td>
                 <td><code>"wav"</code> (16-bit mono RIFF/WAV) or <code>"pcm"</code> (raw 16-bit LE PCM).</td>
               </tr>
+              <tr>
+                <td><code>stream</code></td>
+                <td>boolean</td>
+                <td><code>false</code></td>
+                <td>Real-time sentence-level chunked HTTP streaming when <code>output</code> is <code>"return"</code>.</td>
+              </tr>
+              <tr>
+                <td><code>output</code></td>
+                <td>string</td>
+                <td><code>"return"</code></td>
+                <td><code>"return"</code>, <code>"play"</code> (phone speaker), or <code>"both"</code>. <em>(LAN requests for <code>play</code>/<code>both</code> require a valid API Token.)</em></td>
+              </tr>
+              <tr>
+                <td><code>request_id</code></td>
+                <td>string</td>
+                <td>Auto UUID</td>
+                <td>Custom ID for targeted cancellation via <code>POST /api/stop</code>.</td>
+              </tr>
             </tbody>
           </table>
         </div>
 
         <h3 style="font-size: 17px; margin: 22px 0 12px;">Authentication &amp; Error Codes</h3>
         <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
-          If <strong>Require API Token</strong> is enabled, send <code>Authorization: Bearer &lt;token&gt;</code> or <code>X-API-Key: &lt;token&gt;</code>. All error responses return JSON with a machine-readable <code>code</code>:
+          When <strong>Require API Token</strong> is enabled (auto-enabled on LAN), send <code>Authorization: Bearer &lt;token&gt;</code>, <code>X-API-Key: &lt;token&gt;</code>, or <code>?token=&lt;token&gt;</code>. All errors return JSON with a fixed <code>code</code>:
         </p>
         <div class="table-container">
           <table>
@@ -289,11 +335,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>400</code></td><td><code>INVALID_REQUEST</code></td><td>Missing/empty <code>text</code>, bad JSON, or invalid <code>format</code></td></tr>
-              <tr><td><code>401</code></td><td><code>UNAUTHORIZED</code></td><td>Missing or invalid API token</td></tr>
+              <tr><td><code>400</code></td><td><code>INVALID_REQUEST</code></td><td>Missing/empty <code>text</code>, <code>text &gt; 20,000</code> chars, bad JSON, or invalid <code>format</code></td></tr>
+              <tr><td><code>401</code></td><td><code>UNAUTHORIZED</code></td><td>Missing/invalid API token, or unauthenticated LAN <code>output=play|both</code> request</td></tr>
               <tr><td><code>404</code></td><td><code>VOICE_NOT_FOUND</code></td><td>Unknown <code>voice_id</code>, missing model files, or invalid <code>speaker_id</code></td></tr>
               <tr><td><code>409</code></td><td><code>CANCELLED</code></td><td>Aborted by <code>POST /api/stop</code></td></tr>
-              <tr><td><code>503</code></td><td><code>ENGINE_BUSY</code></td><td>Engine busy with another synthesis job</td></tr>
+              <tr><td><code>503</code></td><td><code>ENGINE_BUSY</code></td><td>Engine busy or request queue full</td></tr>
               <tr><td><code>500</code></td><td><code>SYNTHESIS_FAILED</code></td><td>Model initialization or inference failure</td></tr>
             </tbody>
           </table>
@@ -317,17 +363,22 @@
               <span>bash / Termux</span>
               <button class="copy-btn" onclick="copyCode(this)">Copy</button>
             </div>
-            <pre># 1. Check readiness
-curl http://127.0.0.1:9595/api/health
+            <pre># 1. Check readiness &amp; features
+curl -H "Authorization: Bearer YOUR_TOKEN" http://127.0.0.1:9595/api/health
 
-# 2. List installed voices
-curl http://127.0.0.1:9595/api/voices
-
-# 3. Synthesize speech to WAV
+# 2. Minimal WAV synthesis (uses VoxSherpa app defaults)
 curl -X POST http://127.0.0.1:9595/api/tts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"text":"Hello from VoxSherpa!","voice_id":"kokoro:af_heart","speed":1.0}' \
-  --output speech.wav</pre>
+  -d '{"text":"Hello from VoxSherpa!"}' \
+  --output speech.wav
+
+# 3. Chunked streaming + markdown cleaning + Kokoro voice
+curl -X POST http://127.0.0.1:9595/api/tts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"*smiles* Welcome back! Ready for a story?","voice_id":"kokoro:af_heart","clean_markdown":true,"stream":true}' \
+  --output stream.wav</pre>
           </div>
         </div>
 
@@ -340,24 +391,28 @@ curl -X POST http://127.0.0.1:9595/api/tts \
             <pre>import requests
 
 BASE_URL = "http://127.0.0.1:9595"
+HEADERS = {"Authorization": "Bearer YOUR_TOKEN_IF_ENABLED"}
 
-voices = requests.get(f"{BASE_URL}/api/voices").json()["voices"]
+voices = requests.get(f"{BASE_URL}/api/voices", headers=HEADERS).json()["voices"]
 print(f"Available voices: {len(voices)}")
 
-res = requests.post(
+with requests.post(
     f"{BASE_URL}/api/tts",
+    headers=HEADERS,
     json={
         "text": "Welcome! This audio was generated offline on Android.",
         "voice_id": "kokoro:af_heart",
-        "speed": 1.0,
-        "pitch": 1.0,
+        "stream": True,
+        "clean_markdown": True,
     },
+    stream=True,
     timeout=60,
-)
-res.raise_for_status()
-
-with open("output.wav", "wb") as f:
-    f.write(res.content)</pre>
+) as res:
+    res.raise_for_status()
+    with open("output.wav", "wb") as f:
+        for chunk in res.iter_content(chunk_size=8192):
+            if chunk:
+                f.write(chunk)</pre>
           </div>
         </div>
 
@@ -368,12 +423,16 @@ with open("output.wav", "wb") as f:
               <button class="copy-btn" onclick="copyCode(this)">Copy</button>
             </div>
             <pre>const BASE_URL = "http://127.0.0.1:9595";
+const TOKEN = ""; // Fill when Require API Token is enabled
 
 async function speak(text, voiceId = "kokoro:af_heart") {
+  const headers = { "Content-Type": "application/json" };
+  if (TOKEN) headers["Authorization"] = `Bearer ${TOKEN}`;
+
   const res = await fetch(`${BASE_URL}/api/tts`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text, voice_id: voiceId, speed: 1.0 }),
+    headers,
+    body: JSON.stringify({ text, voice_id: voiceId, clean_markdown: true }),
   });
 
   if (!res.ok) {
@@ -398,8 +457,8 @@ async function speak(text, voiceId = "kokoro:af_heart") {
   settings = {
     provider_endpoint: 'http://127.0.0.1:9595',
     api_key: '',
-    speed: 1.0,
-    pitch: 1.0,
+    clean_markdown: true,
+    stream: false,
   };
 
   getHeaders(isJson = true) {
@@ -439,8 +498,8 @@ async function speak(text, voiceId = "kokoro:af_heart") {
       body: JSON.stringify({
         text,
         voice_id: voiceId,
-        speed: Number(this.settings.speed ?? 1.0),
-        pitch: Number(this.settings.pitch ?? 1.0),
+        clean_markdown: Boolean(this.settings.clean_markdown),
+        stream: Boolean(this.settings.stream),
         format: 'wav',
       }),
     });
