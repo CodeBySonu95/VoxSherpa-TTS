@@ -7,6 +7,16 @@ All notable changes to VoxSherpa TTS are documented here.
 
 ---
 
+## [4.1] (GitHub Edition) — Local HTTP Server & Chinese Helper Asset
+
+- Added built-in **Local HTTP Server (API v2)** powered by NanoHTTPD for Kokoro and Piper/VITS offline voices (`/api/health`, `/api/schema`, `/api/voices`, `/api/tts` with streaming & WAV/PCM output, `/api/stop`, `/api/unload`, and Web Playground at `/`)
+- Added `LocalHttpBottomSheetFragment` in Settings with port config, Wi-Fi / LAN toggle, optional API token authentication, and copyable URLs
+- Added `app/src/main/assets/chinese_helper.zip` asset for Chinese VITS model support
+- Updated `compileSdk` to 36
+- Added `waitUntilFree` synchronization in `VoiceEngine` and `KokoroEngine` for safe concurrent synthesis coordination
+
+---
+
 ## [4.15] — Android 11+ Update
 
 - Minimum SDK updated to 30 (Android 11+)

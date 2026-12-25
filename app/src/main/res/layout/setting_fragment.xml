@@ -711,5 +711,49 @@
 				android:scaleType="fitXY"
 				app:tint="#718096" />
 		</LinearLayout>
+		<LinearLayout
+			android:id="@+id/local_http_linear"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="12dp"
+			android:background="?attr/selectableItemBackground"
+			android:gravity="center_vertical"
+			android:orientation="horizontal"
+			android:paddingVertical="8dp">
+			<ImageView
+				android:id="@+id/img_local_http"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:src="@drawable/icon_workspaces"
+				android:scaleType="fitXY"
+				app:tint="#718096" />
+			<LinearLayout
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:layout_weight="1"
+				android:layout_marginStart="16dp">
+				<TextView
+					android:id="@+id/tv_local_http_title"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="Local HTTP Server"
+					android:textSize="16sp"
+					android:textColor="#FFFFFF" />
+				<TextView
+					android:id="@+id/tv_local_http_subtitle"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:text="Stopped • Port 9595"
+					android:textSize="12sp"
+					android:textColor="#718096" />
+			</LinearLayout>
+			<ImageView
+				android:layout_width="20dp"
+				android:layout_height="20dp"
+				android:src="@drawable/icon_keyboard_arrow_right"
+				android:scaleType="fitXY"
+				app:tint="#718096" />
+		</LinearLayout>
 	</LinearLayout>
 </androidx.core.widget.NestedScrollView>

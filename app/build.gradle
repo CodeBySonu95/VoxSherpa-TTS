@@ -9,7 +9,7 @@ repositories {
 }
 
 android {
-    compileSdk 34
+    compileSdk 36
 
     useLibrary 'org.apache.http.legacy'
 
@@ -19,8 +19,8 @@ android {
         minSdkVersion 30
         targetSdkVersion 36
         // Skipped version codes (13–21) due to technical restructuring.
-        versionCode 22
-        versionName "4.0"
+        versionCode 23
+        versionName "4.1"
         
         // Single APK configuration supporting both 64-bit Mobile and 64-bit Emulator
         ndk {
@@ -28,7 +28,22 @@ android {
         }
     }
 
+    signingConfigs {
+        debug {
+            // Shared public debug keystore for GitHub Actions and forks
+            // so community builds produce identical signatures for in-place updates.
+            // NEVER use this key for Google Play Store releases.
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -41,6 +56,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 
     packaging {
@@ -69,6 +85,7 @@ dependencies {
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'com.github.k2-fsa:sherpa-onnx:1.12.26'
     implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'com.google.code.gson:gson:2.11.0'
