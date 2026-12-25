@@ -36,6 +36,8 @@ public class VoiceEngine {
 
     // Lock object to prevent native memory release while generating
     private final Object nativeLock = new Object();
+    // Lock object used by waitUntilFree() to coordinate concurrent callers (UI / System TTS / Local HTTP)
+    private final Object generationLock = new Object();
 
     // Dynamic speaker selection
     private volatile int activeSpeakerId = 0;
@@ -72,6 +74,31 @@ public class VoiceEngine {
 
     public boolean isBusy() {
         return isGenerating;
+    }
+
+    public boolean waitUntilFree() {
+        return waitUntilFree(3000);
+    }
+
+    public boolean waitUntilFree(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+
+        synchronized (generationLock) {
+            while (isGenerating) {
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
+                    return false;
+                }
+
+                try {
+                    generationLock.wait(Math.min(remaining, 100));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public boolean isActiveModelMms() {
@@ -410,7 +437,10 @@ public class VoiceEngine {
         } catch (Throwable t) {
             return null;
         } finally {
-            isGenerating = false;
+            synchronized (generationLock) {
+                isGenerating = false;
+                generationLock.notifyAll();
+            }
         }
     }
 

@@ -38,6 +38,8 @@ public class KokoroEngine {
     
     // Lock object to prevent native memory release while generating (Use-After-Free fix)
     private final Object nativeLock = new Object();
+    // Lock object used by waitUntilFree() to coordinate concurrent callers (UI / System TTS / Local HTTP)
+    private final Object generationLock = new Object();
     
 
     private KokoroEngine() {}
@@ -263,6 +265,31 @@ public class KokoroEngine {
         return isGenerating;
     }
 
+    public boolean waitUntilFree() {
+        return waitUntilFree(3000);
+    }
+
+    public boolean waitUntilFree(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+
+        synchronized (generationLock) {
+            while (isGenerating) {
+                long remaining = deadline - System.currentTimeMillis();
+                if (remaining <= 0) {
+                    return false;
+                }
+
+                try {
+                    generationLock.wait(Math.min(remaining, 100));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // Generate audio PCM
     public byte[] generateAudioPCM(String inputText, float speedValue, float pitchValue) {
         if (cancelRequested) {
@@ -355,8 +382,10 @@ public class KokoroEngine {
         } catch (Throwable t) {
             return null;
         } finally {
-            // isGenerating is volatile, direct assignment is thread-safe
-            isGenerating = false;
+            synchronized (generationLock) {
+                isGenerating = false;
+                generationLock.notifyAll();
+            }
         }
     }
     
@@ -403,19 +432,25 @@ public class KokoroEngine {
 
     public void destroy() {
         cancelRequested = false;
-        synchronized (nativeLock) {
-            if (tts != null) {
-                try {
-                    tts.release();
-                } catch (Throwable ignored) {}
-                tts = null;
-            }
-            activeModelUri = "";
-            activeTokensUri = "";
-            activeVoicesBinUri = "";
-            activeContext = null;
-            activeLangCode = "";
+        final OfflineTts oldTts = tts;
+        tts = null;
+        activeModelUri = "";
+        activeTokensUri = "";
+        activeVoicesBinUri = "";
+        activeContext = null;
+        activeLangCode = "";
+        synchronized (generationLock) {
             isGenerating = false;
+            generationLock.notifyAll();
+        }
+        if (oldTts != null) {
+            new Thread(() -> {
+                synchronized (nativeLock) {
+                    try { 
+                        oldTts.release(); 
+                    } catch (Throwable ignored) {}
+                }
+            }).start();
         }
     }
 }
