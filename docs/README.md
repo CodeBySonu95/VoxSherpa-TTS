@@ -6,6 +6,8 @@ Welcome to the VoxSherpa TTS documentation folder.
 
 | File | Description |
 |------|-------------|
+| [local-http-api.md](./local-http-api.md) | User & Developer guide for the built-in Local HTTP Server (`/api/*`) |
+| [sillytavern-integration.md](./sillytavern-integration.md) | SillyTavern (Termux & LAN) setup guide and `TtsProvider` reference |
 | [VERSIONS.md](./VERSIONS.md) | GitHub vs Play Store edition differences & version policy |
 | [CHANGELOG.md](./CHANGELOG.md) | Full version history and release notes |
 
@@ -23,6 +25,19 @@ This gap exists because:
 - Solo developer — things take a little time!
 
 If you're waiting on a specific feature, feel free to open an [Issue](https://github.com/CodeBySonu95/VoxSherpa/issues) and ask. No promises on timing, but your interest is noted.
+
+## 🛠️ Model Conversion Guide: Piper to Sherpa-onnx
+
+If you have Piper TTS models that do not include a `tokens.txt` file, you can easily make them Sherpa-onnx ready using our automated Python script on Google Colab:
+
+1. Open [Google Colab](https://colab.research.google.com/) and create a new notebook.
+2. Copy the conversion script from our Hugging Face repository: [sample.py](https://huggingface.co/CodeBySonu95/VoxSherpa-TTS/resolve/main/sample.py).
+3. Paste the code into your notebook (or let Colab's Gemini assistant run it for you).
+4. Click the **Play** icon to execute. The script will convert and automatically download the Sherpa-onnx ready `.onnx` and token files for VoxSherpa TTS.
+
+Need help or have questions? Email us at **[codebysonu95@gmail.com](mailto:codebysonu95@gmail.com)**.
+
+---
 
 ## About VoxSherpa TTS
 
