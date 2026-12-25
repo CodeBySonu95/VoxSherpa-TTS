@@ -13,3 +13,8 @@
 
 -keep class com.google.firebase.** { *; }
 -dontwarn com.google.firebase.**
+
+# Keep NanoHTTPD (Local HTTP Server)
+-keep class fi.iki.elonen.** { *; }
+-dontwarn fi.iki.elonen.**
+-keep class com.CodeBySonu.VoxSherpa.local.http.HttpServerConfig$PiperModelMeta { *; }

@@ -52,6 +52,10 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageInfo;
+import com.CodeBySonu.VoxSherpa.local.http.HttpServerConfig;
+import com.CodeBySonu.VoxSherpa.local.http.LocalHttpBottomSheetFragment;
+import com.CodeBySonu.VoxSherpa.local.http.NetworkUtils;
+import com.CodeBySonu.VoxSherpa.local.http.VoxHttpServerService;
 
 
 public class SettingFragmentActivity extends Fragment {
@@ -62,6 +66,47 @@ public class SettingFragmentActivity extends Fragment {
 	private SharedPreferences sp2;
 	private SharedPreferences sp1;
 	private Intent intent1 = new Intent();
+	
+	private final VoxHttpServerService.ServerObserver httpObserver = new VoxHttpServerService.ServerObserver() {
+		@Override
+		public void onStateChanged(boolean isRunning, String errorMessage) {
+			updateLocalHttpSubtitle();
+		}
+		
+		@Override
+		public void onLogsChanged(java.util.List<String> logs) {
+		}
+	};
+	
+	private void updateLocalHttpSubtitle() {
+		if (binding == null || getContext() == null) return;
+		int port = HttpServerConfig.getPort(getContext());
+		if (VoxHttpServerService.isRunning()) {
+			String url = NetworkUtils.buildLoopbackUrl(port);
+			if (HttpServerConfig.isAllowLan(getContext())) {
+				String lan = NetworkUtils.buildLanUrl(port);
+				if (lan != null) url = lan;
+			}
+			binding.tvLocalHttpSubtitle.setText("Active • " + url);
+			binding.tvLocalHttpSubtitle.setTextColor(Color.parseColor("#34D399"));
+		} else {
+			binding.tvLocalHttpSubtitle.setText("Stopped • Port " + port);
+			binding.tvLocalHttpSubtitle.setTextColor(Color.parseColor("#718096"));
+		}
+	}
+	
+	@Override
+	public void onStart() {
+		super.onStart();
+		VoxHttpServerService.addObserver(httpObserver);
+		updateLocalHttpSubtitle();
+	}
+	
+	@Override
+	public void onStop() {
+		VoxHttpServerService.removeObserver(httpObserver);
+		super.onStop();
+	}
 	
 	@NonNull
 	@Override
@@ -165,6 +210,13 @@ public class SettingFragmentActivity extends Fragment {
 			public void onClick(View _view) {
 				intent1.setClass(getContext().getApplicationContext(), TtssettingsActivity.class);
 				startActivity(intent1);
+			}
+		});
+		
+		binding.localHttpLinear.setOnClickListener(new View.OnClickListener() {
+			@Override
+			public void onClick(View _view) {
+				LocalHttpBottomSheetFragment.show(getChildFragmentManager());
 			}
 		});
 	}
