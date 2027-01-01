@@ -1,12 +1,16 @@
-<LinearLayout
+<androidx.core.widget.NestedScrollView
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:background="#0B1220"
-	android:orientation="vertical"
-	android:padding="16dp">
+	android:fillViewport="true">
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		android:padding="16dp">
 	<RelativeLayout
 		android:id="@+id/relativelayout20"
 		android:layout_width="match_parent"
@@ -59,7 +63,7 @@
 	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/cardview26"
 		android:layout_width="match_parent"
-		android:layout_height="0dp"
+		android:layout_height="112dp"
 		android:layout_marginTop="8dp"
 		app:cardBackgroundColor="#131B2D"
 		android:layout_weight="1"
@@ -79,6 +83,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="match_parent"
 				android:fillViewport="true"
+				android:nestedScrollingEnabled="true"
 				android:scrollbars="vertical"
 				android:fadeScrollbars="false"
 				android:overScrollMode="always">
@@ -312,4 +317,5 @@
 				android:textColor="#FFFFFF" />
 		</LinearLayout>
 	</com.google.android.material.card.MaterialCardView>
-</LinearLayout>
+	</LinearLayout>
+</androidx.core.widget.NestedScrollView>
